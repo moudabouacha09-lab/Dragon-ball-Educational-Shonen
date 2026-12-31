@@ -1,0 +1,17 @@
+﻿# Godot 4 cache & local editor data
+.godot/
+
+# Local build outputs (upload KiScript-Windows.zip to GitHub Releases instead)
+build/
+*.exe
+*.pck
+*.zip
+
+# Local test/render artifacts
+artifacts/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
