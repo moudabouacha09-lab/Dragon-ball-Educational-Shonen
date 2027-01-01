@@ -1,0 +1,59 @@
+name: Release Windows build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot 4.3 and export templates
+        run: |
+          set -e
+          GODOT_VERSION="4.3-stable"
+          curl -L -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv Godot_v${GODOT_VERSION}_linux.x86_64 godot
+          chmod +x godot
+          curl -L -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          unzip -q templates.tpz -d templates_extract
+          cp -r templates_extract/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+          ls ~/.local/share/godot/export_templates/4.3.stable/
+
+      - name: Export Windows build
+        run: |
+          set -e
+          mkdir -p build
+          ./godot --headless --import || true
+          ./godot --headless --export-release "Windows Desktop" build/KiScript.exe
+          ls -lh build/
+          cd build && zip -r ../KiScript-Windows.zip KiScript.exe && cd ..
+          ls -lh KiScript-Windows.zip
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
+          NOTES="Dragon Ball: Ki-Script Hero Worlds — Windows build. Download KiScript-Windows.zip, unzip, run KiScript.exe. No installer needed."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" KiScript-Windows.zip --clobber
+          else
+            gh release create "$TAG" KiScript-Windows.zip --title "Ki-Script Hero Worlds $TAG" --notes "$NOTES"
+          fi
