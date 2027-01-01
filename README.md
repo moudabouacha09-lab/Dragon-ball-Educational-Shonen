@@ -16,6 +16,6 @@ Open the project in **Godot 4.3** and press Play. Main scene: `scenes/main.tscn`
 
 ## Build a release
 
-Push a tag like `v1.0.0`, or run the **Release Windows build** workflow manually from the Actions tab — it exports the Windows build and publishes it to Releases automatically.
+One-time setup: copy `docs/RELEASE-WORKFLOW.yml` to `.github/workflows/release.yml` (GitHub web: Add file → Create new file, paste its contents). Then push a tag like `v1.0.0`, or run the **Release Windows build** workflow manually from the Actions tab — it exports the Windows build and publishes it to Releases automatically.
 
 See `PARENT_GUIDE.md` for the parent/teacher guide.
